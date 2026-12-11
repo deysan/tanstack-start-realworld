@@ -26,8 +26,9 @@
   }
 }
 
-/* Comment delete control: a real button styled like the theme's bare icon. */
-.mod-options-button {
+/* Icon-only controls (delete comment, remove tag): real buttons styled as bare icons. */
+.mod-options-button,
+.tag-remove {
   padding: 0;
   border: 0;
   background: none;
