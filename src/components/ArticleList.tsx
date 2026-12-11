@@ -1,19 +1,21 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
+import type { UseSuspenseQueryOptions } from '@tanstack/react-query'
 import type { LinkProps } from '@tanstack/react-router'
+import type { ArticlesResponse } from '#/api/types'
 import { pageCount } from '#/lib/format'
-import { articlesQuery, PAGE_SIZE } from '#/lib/queries'
-import type { ArticlesFilter } from '#/server/articles.functions'
+import { PAGE_SIZE } from '#/lib/queries'
 import { ArticlePreview } from './ArticlePreview'
 import { Pagination } from './Pagination'
 
 interface Props {
-  filter: ArticlesFilter
+  // oxlint-disable-next-line typescript/no-explicit-any -- any query key
+  query: UseSuspenseQueryOptions<ArticlesResponse, Error, ArticlesResponse, any>
   page: number
   linkFor: (page: number) => LinkProps
 }
 
-export function ArticleList({ filter, page, linkFor }: Props) {
-  const { data } = useSuspenseQuery(articlesQuery(filter))
+export function ArticleList({ query, page, linkFor }: Props) {
+  const { data } = useSuspenseQuery(query)
 
   if (data.articles.length === 0) {
     return (

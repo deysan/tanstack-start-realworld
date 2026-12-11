@@ -21,9 +21,9 @@ function TagFeed() {
   const { page = 1 } = Route.useSearch()
   return (
     <HomePage
-      tag={tag}
+      tab={{ kind: 'tag', tag }}
+      query={articlesQuery({ tag, ...pageOffset(page) })}
       page={page}
-      filter={{ tag, ...pageOffset(page) }}
       linkFor={(n) => ({
         to: '/tag/$tag',
         params: { tag },

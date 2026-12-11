@@ -1,12 +1,17 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { AuthForm } from '#/components/AuthForm'
+import { redirectSearchSchema } from '#/lib/search'
 
-// Placeholder: built in a later step.
-export const Route = createFileRoute('/login')({ component: Page })
+export const Route = createFileRoute('/login')({
+  validateSearch: redirectSearchSchema,
+  beforeLoad: ({ context }) => {
+    if (context.user) throw redirect({ to: '/' })
+  },
+  head: () => ({ meta: [{ title: 'Sign in — Conduit' }] }),
+  component: Login,
+})
 
-function Page() {
-  return (
-    <div className="container page">
-      <p>Sign in is coming soon.</p>
-    </div>
-  )
+function Login() {
+  const { redirect: redirectTo } = Route.useSearch()
+  return <AuthForm mode="login" redirectTo={redirectTo} />
 }
