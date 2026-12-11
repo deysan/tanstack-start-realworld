@@ -10,6 +10,7 @@ import type { ErrorComponentProps } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { Footer } from '#/components/Footer'
 import { Header } from '#/components/Header'
+import { currentUserQuery } from '#/lib/queries'
 
 import appCss from '../styles.css?url'
 
@@ -18,6 +19,10 @@ export interface RouterContext {
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({
+  // Signed-in user from the session cookie, cached; guards read `context.user`.
+  beforeLoad: async ({ context }) => ({
+    user: await context.queryClient.ensureQueryData(currentUserQuery()),
+  }),
   head: () => ({
     meta: [
       { charSet: 'utf-8' },

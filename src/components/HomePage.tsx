@@ -1,18 +1,16 @@
 import { Link } from '@tanstack/react-router'
-import type { LinkProps } from '@tanstack/react-router'
 import { Suspense } from 'react'
-import type { ArticlesFilter } from '#/server/articles.functions'
+import { useCurrentUser } from '#/lib/auth'
 import { ArticleList } from './ArticleList'
 import { QueryErrorBoundary } from './ErrorBoundary'
 import { Loading } from './Loading'
 import { PopularTags } from './PopularTags'
 
-interface Props {
-  /** Set on /tag/$tag: shows the tag tab as active. */
-  tag?: string
-  page: number
-  filter: ArticlesFilter
-  linkFor: (page: number) => LinkProps
+type ListProps = Parameters<typeof ArticleList>[0]
+
+interface Props extends ListProps {
+  /** Which tab is active: Your Feed, Global Feed or a tag. */
+  tab: { kind: 'feed' } | { kind: 'global' } | { kind: 'tag'; tag: string }
 }
 
 function LoadError({ error, retry }: { error: Error; retry: () => void }) {
@@ -32,7 +30,8 @@ function LoadError({ error, retry }: { error: Error; retry: () => void }) {
   )
 }
 
-export function HomePage({ tag, page, filter, linkFor }: Props) {
+export function HomePage({ tab, query, page, linkFor }: Props) {
+  const user = useCurrentUser()
   return (
     <div className="home-page">
       <div className="banner">
@@ -47,19 +46,33 @@ export function HomePage({ tag, page, filter, linkFor }: Props) {
           <div className="col-md-9">
             <div className="feed-toggle">
               <ul className="nav nav-pills outline-active">
+                {user && (
+                  <li className="nav-item">
+                    <Link
+                      to="/"
+                      search={{ feed: 'following' }}
+                      className={`nav-link${tab.kind === 'feed' ? ' active' : ''}`}
+                    >
+                      Your Feed
+                    </Link>
+                  </li>
+                )}
                 <li className="nav-item">
-                  <Link to="/" className={`nav-link${tag ? '' : ' active'}`}>
+                  <Link
+                    to="/"
+                    className={`nav-link${tab.kind === 'global' ? ' active' : ''}`}
+                  >
                     Global Feed
                   </Link>
                 </li>
-                {tag && (
+                {tab.kind === 'tag' && (
                   <li className="nav-item">
                     <Link
                       to="/tag/$tag"
-                      params={{ tag }}
+                      params={{ tag: tab.tag }}
                       className="nav-link active"
                     >
-                      <i className="ion-pound" /> {tag}
+                      <i className="ion-pound" /> {tab.tag}
                     </Link>
                   </li>
                 )}
@@ -68,7 +81,7 @@ export function HomePage({ tag, page, filter, linkFor }: Props) {
 
             <QueryErrorBoundary fallback={LoadError}>
               <Suspense fallback={<Loading text="Loading articles..." />}>
-                <ArticleList filter={filter} page={page} linkFor={linkFor} />
+                <ArticleList query={query} page={page} linkFor={linkFor} />
               </Suspense>
             </QueryErrorBoundary>
           </div>
