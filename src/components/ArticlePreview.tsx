@@ -1,9 +1,10 @@
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import type { ArticleListItem } from '#/api/types'
 import { avatarUrl, formatDate } from '#/lib/format'
+import { useFavorite } from '#/lib/social'
 
 export function ArticlePreview({ article }: { article: ArticleListItem }) {
-  const navigate = useNavigate()
+  const favorite = useFavorite(article)
   const { author } = article
 
   return (
@@ -28,8 +29,8 @@ export function ArticlePreview({ article }: { article: ArticleListItem }) {
           aria-label={
             article.favorited ? 'Unfavorite article' : 'Favorite article'
           }
-          // Favoriting needs a signed-in user; wired up with auth.
-          onClick={() => navigate({ to: '/login' })}
+          disabled={favorite.isPending}
+          onClick={favorite.toggle}
         >
           <i className="ion-heart" /> {article.favoritesCount}
         </button>

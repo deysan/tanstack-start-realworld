@@ -4,10 +4,17 @@ import {
   createRootRoute,
   createRouter,
 } from '@tanstack/react-router'
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 import type { ArticleListItem } from '#/api/types'
 import { ArticlePreview } from './ArticlePreview'
+
+const toggle = vi.hoisted(() => vi.fn<() => void>())
+
+// The favorite logic (server call, cache sync, sign-in guard) lives in the hook.
+vi.mock('#/lib/social', () => ({
+  useFavorite: () => ({ toggle, isPending: false, error: null }),
+}))
 
 const article: ArticleListItem = {
   slug: 'how-to-train-your-dragon',
@@ -48,5 +55,17 @@ describe('ArticlePreview', () => {
     expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(
       ['dragons', 'training'],
     )
+  })
+
+  it('toggles the favorite from the list', async () => {
+    renderWithRouter(
+      <ArticlePreview article={{ ...article, favorited: true }} />,
+    )
+    const button = await screen.findByRole('button', {
+      name: 'Unfavorite article',
+    })
+    expect(button).toHaveClass('btn-primary')
+    fireEvent.click(button)
+    expect(toggle).toHaveBeenCalledOnce()
   })
 })

@@ -8,6 +8,7 @@ import {
 } from '#/server/articles.functions'
 import type { ArticlesFilter } from '#/server/articles.functions'
 import { getCurrentUser } from '#/server/auth.functions'
+import { getProfile } from '#/server/profiles.functions'
 
 export const PAGE_SIZE = 10
 
@@ -48,4 +49,10 @@ export const commentsQuery = (slug: string) =>
   queryOptions({
     queryKey: ['comments', slug],
     queryFn: () => getComments({ data: { slug } }),
+  })
+
+export const profileQuery = (username: string) =>
+  queryOptions({
+    queryKey: ['profile', username],
+    queryFn: () => getProfile({ data: { username } }),
   })
