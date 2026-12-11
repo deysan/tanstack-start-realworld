@@ -15,6 +15,13 @@ describe('avatarUrl', () => {
       'https://example.com/a.png',
     )
   })
+
+  it('ignores images that are not http(s) URLs', () => {
+    expect(avatarUrl('javascript:alert(1)')).toBe(DEFAULT_AVATAR)
+    expect(avatarUrl('data:text/html,<script>alert(1)</script>')).toBe(
+      DEFAULT_AVATAR,
+    )
+  })
 })
 
 describe('pageCount', () => {

@@ -12,3 +12,7 @@ export type Comment = Schemas['Comment']
 
 /** Error body of the API: `{ errors: { field: ['message'] } }`. */
 export type ApiErrors = Record<string, string[]>
+export type ArticleResponse = Schemas['ArticleResponse']
+export type CommentResponse = Schemas['CommentResponse']
+export type CommentsResponse = Schemas['CommentsResponse']
+export type ProfileResponse = Schemas['ProfileResponse']

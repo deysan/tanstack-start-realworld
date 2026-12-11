@@ -25,3 +25,17 @@
     animation-duration: 0s;
   }
 }
+
+/* Comment delete control: a real button styled like the theme's bare icon. */
+.mod-options-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.article-content img {
+  max-width: 100%;
+}
