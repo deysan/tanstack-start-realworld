@@ -37,3 +37,27 @@ export function QueryErrorBoundary(props: Props) {
     </QueryErrorResetBoundary>
   )
 }
+
+/** Fallback for a list section: the error and a retry button. */
+export function ListLoadError({
+  error,
+  retry,
+}: {
+  error: Error
+  retry: () => void
+}) {
+  return (
+    <div className="article-preview">
+      <ul className="error-messages">
+        <li>{error.message || 'Something went wrong'}</li>
+      </ul>
+      <button
+        type="button"
+        className="btn btn-sm btn-outline-secondary"
+        onClick={retry}
+      >
+        Try again
+      </button>
+    </div>
+  )
+}

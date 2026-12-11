@@ -1,14 +1,15 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import type { Article } from '#/api/types'
 import { useCurrentUser } from '#/lib/auth'
 import { errorsOf } from '#/lib/errors'
 import { avatarUrl, formatDate } from '#/lib/format'
 import { articleQuery } from '#/lib/queries'
-import { deleteArticle, setFavorite } from '#/server/articles.functions'
-import { setFollowing } from '#/server/profiles.functions'
+import { useFavorite } from '#/lib/social'
+import { deleteArticle } from '#/server/articles.functions'
 import { ErrorMessages } from './ErrorMessages'
+import { FollowButton } from './FollowButton'
 
 /** Author, date and the follow/favorite (or edit/delete) buttons of an article. */
 export function ArticleMeta({ article }: { article: Article }) {
@@ -33,7 +34,7 @@ export function ArticleMeta({ article }: { article: Article }) {
       {user?.username === author.username ? (
         <AuthorActions slug={article.slug} />
       ) : (
-        <ReaderActions article={article} signedIn={user !== null} />
+        <ReaderActions article={article} />
       )}
     </div>
   )
@@ -77,78 +78,23 @@ function AuthorActions({ slug }: { slug: string }) {
   )
 }
 
-function ReaderActions({
-  article,
-  signedIn,
-}: {
-  article: Article
-  signedIn: boolean
-}) {
-  const { author, slug } = article
-  const queryClient = useQueryClient()
-  const navigate = useNavigate()
-  const href = useRouterState({ select: (s) => s.location.href })
-  const favoriteFn = useServerFn(setFavorite)
-  const followFn = useServerFn(setFollowing)
-  const articleKey = articleQuery(slug).queryKey
-
-  const favorite = useMutation({
-    mutationFn: () =>
-      favoriteFn({ data: { slug, favorited: !article.favorited } }),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(articleKey, updated)
-      void queryClient.invalidateQueries({
-        predicate: ({ queryKey: [key] }) =>
-          key === 'articles' || key === 'feed',
-      })
-    },
-  })
-
-  const follow = useMutation({
-    mutationFn: () =>
-      followFn({
-        data: { username: author.username, following: !author.following },
-      }),
-    onSuccess: (profile) => {
-      queryClient.setQueryData(articleKey, (old) =>
-        old ? { ...old, author: profile } : old,
-      )
-      void queryClient.invalidateQueries({ queryKey: ['feed'] })
-      void queryClient.invalidateQueries({
-        queryKey: ['profile', author.username],
-      })
-    },
-  })
-
-  // Signed-out readers go to sign in, then come back here.
-  const guard = (action: () => void) => () =>
-    signedIn
-      ? action()
-      : void navigate({ to: '/login', search: { redirect: href } })
-
+function ReaderActions({ article }: { article: Article }) {
+  const favorite = useFavorite(article)
   return (
     <>
-      <button
-        type="button"
-        className={`btn btn-sm ${author.following ? 'btn-secondary' : 'btn-outline-secondary'}`}
-        disabled={follow.isPending}
-        onClick={guard(() => follow.mutate())}
-      >
-        <i className="ion-plus-round" />
-        &nbsp; {author.following ? 'Unfollow' : 'Follow'} {author.username}
-      </button>
+      <FollowButton profile={article.author} />
       &nbsp;&nbsp;
       <button
         type="button"
         className={`btn btn-sm ${article.favorited ? 'btn-primary' : 'btn-outline-primary'}`}
         disabled={favorite.isPending}
-        onClick={guard(() => favorite.mutate())}
+        onClick={favorite.toggle}
       >
         <i className="ion-heart" />
         &nbsp; {article.favorited ? 'Unfavorite' : 'Favorite'} Article{' '}
         <span className="counter">({article.favoritesCount})</span>
       </button>
-      <ErrorMessages errors={errorsOf(follow.error ?? favorite.error)} />
+      <ErrorMessages errors={errorsOf(favorite.error)} />
     </>
   )
 }

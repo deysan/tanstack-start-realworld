@@ -48,8 +48,12 @@ function renderMeta(value: Article) {
   })
   const router = createRouter({
     routeTree: rootRoute,
-    history: createMemoryHistory({ initialEntries: ['/'] }),
+    history: createMemoryHistory({ initialEntries: ['/article/dragons'] }),
   })
+  return Object.assign(renderInto(router), { router })
+}
+
+function renderInto(router: Parameters<typeof RouterProvider>[0]['router']) {
   return render(
     <QueryClientProvider client={new QueryClient()}>
       <RouterProvider router={router} />
@@ -114,5 +118,20 @@ describe('ArticleMeta', () => {
         data: { slug: article.slug, favorited: true },
       }),
     )
+  })
+
+  it('sends signed-out readers to sign in and back', async () => {
+    session.user = null
+    vi.mocked(setFavorite).mockClear()
+    const { router } = renderMeta(article)
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Favorite Article/ }),
+    )
+    await waitFor(() =>
+      expect(router.state.location.href).toBe(
+        '/login?redirect=%2Farticle%2Fdragons',
+      ),
+    )
+    expect(setFavorite).not.toHaveBeenCalled()
   })
 })

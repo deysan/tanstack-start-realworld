@@ -14,3 +14,14 @@ export const setFollowing = createServerFn({ method: 'POST' })
     )
     return res.profile
   })
+
+export const getProfile = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .validator(z.object({ username: z.string().min(1) }))
+  .handler(async ({ data, context }) => {
+    const res = await api<ProfileResponse>(
+      `/profiles/${encodeURIComponent(data.username)}`,
+      { token: context.token },
+    )
+    return res.profile
+  })

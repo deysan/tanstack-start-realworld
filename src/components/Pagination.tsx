@@ -18,6 +18,9 @@ export function Pagination({ page, pages, linkFor }: Props) {
           <li key={n} className={`page-item${n === page ? ' active' : ''}`}>
             <Link
               {...linkFor(n)}
+              // Only the `li` marks the current page; the router would also
+              // mark page 1, since `/` matches `/?page=2`.
+              activeProps={{}}
               className="page-link"
               aria-current={n === page ? 'page' : undefined}
             >
