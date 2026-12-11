@@ -89,8 +89,8 @@ export const updateSettings = createServerFn({ method: 'POST' })
       body: {
         user: {
           ...fields,
-          // "" clears the field (the API stores null). Sent as "", not null:
-          // the spec defines "" and the local API answered 500 to null.
+          // An empty field is sent as "": the spec defines that as clearing
+          // the value, which the API then stores as null.
           bio: fields.bio.trim(),
           image: fields.image.trim(),
           // Only change the password when a new one is typed.
