@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError, errorMessages, isApiErrorBody } from './errors'
+import { ApiError, errorMessages, errorsOf, isApiErrorBody } from './errors'
 
 describe('errorMessages', () => {
   it('joins field names with their messages', () => {
@@ -32,5 +32,19 @@ describe('ApiError', () => {
     const error = new ApiError(422, { title: ['must be unique'] })
     expect(error.status).toBe(422)
     expect(error.message).toBe('title must be unique')
+  })
+})
+
+describe('errorsOf', () => {
+  it('keeps the field errors of an API error', () => {
+    const errors = { body: ["can't be blank"] }
+    expect(errorsOf(new ApiError(422, errors))).toEqual(errors)
+  })
+
+  it('wraps other errors and ignores no error', () => {
+    expect(errorsOf(new Error('Network down'))).toEqual({
+      '': ['Network down'],
+    })
+    expect(errorsOf(null)).toBeUndefined()
   })
 })

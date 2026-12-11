@@ -1,6 +1,12 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
-import type { ArticlesResponse, TagsResponse } from '#/api/types'
+import type {
+  ArticleResponse,
+  ArticlesResponse,
+  CommentResponse,
+  CommentsResponse,
+  TagsResponse,
+} from '#/api/types'
 import { api } from './api.server'
 import { authMiddleware } from './auth.middleware'
 
@@ -36,3 +42,73 @@ export const getFeed = createServerFn({ method: 'GET' })
 export const getTags = createServerFn({ method: 'GET' }).handler(() =>
   api<TagsResponse>('/tags'),
 )
+
+const slugSchema = z.object({ slug: z.string().min(1) })
+const articlePath = (slug: string) => `/articles/${encodeURIComponent(slug)}`
+
+export const getArticle = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .validator(slugSchema)
+  .handler(async ({ data, context }) => {
+    const res = await api<ArticleResponse>(articlePath(data.slug), {
+      token: context.token,
+    })
+    return res.article
+  })
+
+export const deleteArticle = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator(slugSchema)
+  .handler(async ({ data, context }) => {
+    await api(articlePath(data.slug), {
+      method: 'DELETE',
+      token: context.token,
+    })
+  })
+
+export const setFavorite = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator(slugSchema.extend({ favorited: z.boolean() }))
+  .handler(async ({ data, context }) => {
+    const res = await api<ArticleResponse>(
+      `${articlePath(data.slug)}/favorite`,
+      { method: data.favorited ? 'POST' : 'DELETE', token: context.token },
+    )
+    return res.article
+  })
+
+export const getComments = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .validator(slugSchema)
+  .handler(async ({ data, context }) => {
+    const res = await api<CommentsResponse>(
+      `${articlePath(data.slug)}/comments`,
+      { token: context.token },
+    )
+    return res.comments
+  })
+
+export const addComment = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator(slugSchema.extend({ body: z.string() }))
+  .handler(async ({ data, context }) => {
+    const res = await api<CommentResponse>(
+      `${articlePath(data.slug)}/comments`,
+      {
+        method: 'POST',
+        body: { comment: { body: data.body } },
+        token: context.token,
+      },
+    )
+    return res.comment
+  })
+
+export const deleteComment = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator(slugSchema.extend({ id: z.number().int() }))
+  .handler(async ({ data, context }) => {
+    await api(`${articlePath(data.slug)}/comments/${data.id}`, {
+      method: 'DELETE',
+      token: context.token,
+    })
+  })

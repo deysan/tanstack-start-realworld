@@ -12,8 +12,10 @@ export function formatDate(iso: string): string {
 
 export const DEFAULT_AVATAR = '/default-avatar.svg'
 
+/** The user's image if it is an http(s) URL, otherwise the default avatar. */
 export function avatarUrl(image: string | null | undefined): string {
-  return image?.trim() ? image : DEFAULT_AVATAR
+  const url = image?.trim()
+  return url && /^https?:\/\//i.test(url) ? url : DEFAULT_AVATAR
 }
 
 export function pageCount(total: number, pageSize: number): number {

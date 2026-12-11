@@ -35,3 +35,12 @@ export function isApiErrorBody(body: unknown): body is { errors: ApiErrors } {
     )
   )
 }
+
+/** Errors to show for a failed request (e.g. a mutation's `error`). */
+export function errorsOf(error: unknown): ApiErrors | undefined {
+  if (!error) return undefined
+  if (error instanceof ApiError) return error.errors
+  return {
+    '': [error instanceof Error ? error.message : 'Something went wrong'],
+  }
+}

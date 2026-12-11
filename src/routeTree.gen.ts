@@ -13,11 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
-import { Route as AuthedEditorRouteImport } from './routes/_authed/editor'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
 import { Route as ArticleSlugRouteImport } from './routes/article.$slug'
 import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
 import { Route as TagTagRouteImport } from './routes/tag.$tag'
+import { Route as AuthedEditorIndexRouteImport } from './routes/_authed/editor.index'
+import { Route as AuthedEditorSlugRouteImport } from './routes/_authed/editor.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -37,11 +38,6 @@ const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AuthedEditorRoute = AuthedEditorRouteImport.update({
-  id: '/editor',
-  path: '/editor',
-  getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
   id: '/settings',
@@ -63,26 +59,38 @@ const TagTagRoute = TagTagRouteImport.update({
   path: '/tag/$tag',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthedEditorIndexRoute = AuthedEditorIndexRouteImport.update({
+  id: '/editor/',
+  path: '/editor/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedEditorSlugRoute = AuthedEditorSlugRouteImport.update({
+  id: '/editor/$slug',
+  path: '/editor/$slug',
+  getParentRoute: () => AuthedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
-  '/editor': typeof AuthedEditorRoute
   '/settings': typeof AuthedSettingsRoute
   '/article/$slug': typeof ArticleSlugRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/tag/$tag': typeof TagTagRoute
+  '/editor/$slug': typeof AuthedEditorSlugRoute
+  '/editor/': typeof AuthedEditorIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
-  '/editor': typeof AuthedEditorRoute
   '/settings': typeof AuthedSettingsRoute
   '/article/$slug': typeof ArticleSlugRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/tag/$tag': typeof TagTagRoute
+  '/editor/$slug': typeof AuthedEditorSlugRoute
+  '/editor': typeof AuthedEditorIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -90,11 +98,12 @@ export interface FileRoutesById {
   '/_authed': typeof AuthedRouteWithChildren
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
-  '/_authed/editor': typeof AuthedEditorRoute
   '/_authed/settings': typeof AuthedSettingsRoute
   '/article/$slug': typeof ArticleSlugRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/tag/$tag': typeof TagTagRoute
+  '/_authed/editor/$slug': typeof AuthedEditorSlugRoute
+  '/_authed/editor/': typeof AuthedEditorIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -102,32 +111,35 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/register'
-    | '/editor'
     | '/settings'
     | '/article/$slug'
     | '/profile/$username'
     | '/tag/$tag'
+    | '/editor/$slug'
+    | '/editor/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/login'
     | '/register'
-    | '/editor'
     | '/settings'
     | '/article/$slug'
     | '/profile/$username'
     | '/tag/$tag'
+    | '/editor/$slug'
+    | '/editor'
   id:
     | '__root__'
     | '/'
     | '/_authed'
     | '/login'
     | '/register'
-    | '/_authed/editor'
     | '/_authed/settings'
     | '/article/$slug'
     | '/profile/$username'
     | '/tag/$tag'
+    | '/_authed/editor/$slug'
+    | '/_authed/editor/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -170,13 +182,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authed/editor': {
-      id: '/_authed/editor'
-      path: '/editor'
-      fullPath: '/editor'
-      preLoaderRoute: typeof AuthedEditorRouteImport
-      parentRoute: typeof AuthedRoute
-    }
     '/_authed/settings': {
       id: '/_authed/settings'
       path: '/settings'
@@ -205,17 +210,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TagTagRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authed/editor/': {
+      id: '/_authed/editor/'
+      path: '/editor'
+      fullPath: '/editor/'
+      preLoaderRoute: typeof AuthedEditorIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/editor/$slug': {
+      id: '/_authed/editor/$slug'
+      path: '/editor/$slug'
+      fullPath: '/editor/$slug'
+      preLoaderRoute: typeof AuthedEditorSlugRouteImport
+      parentRoute: typeof AuthedRoute
+    }
   }
 }
 
 interface AuthedRouteChildren {
-  AuthedEditorRoute: typeof AuthedEditorRoute
   AuthedSettingsRoute: typeof AuthedSettingsRoute
+  AuthedEditorSlugRoute: typeof AuthedEditorSlugRoute
+  AuthedEditorIndexRoute: typeof AuthedEditorIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
-  AuthedEditorRoute: AuthedEditorRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,
+  AuthedEditorSlugRoute: AuthedEditorSlugRoute,
+  AuthedEditorIndexRoute: AuthedEditorIndexRoute,
 }
 
 const AuthedRouteWithChildren =

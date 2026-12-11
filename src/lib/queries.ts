@@ -1,5 +1,11 @@
 import { queryOptions } from '@tanstack/react-query'
-import { getArticles, getFeed, getTags } from '#/server/articles.functions'
+import {
+  getArticle,
+  getArticles,
+  getComments,
+  getFeed,
+  getTags,
+} from '#/server/articles.functions'
 import type { ArticlesFilter } from '#/server/articles.functions'
 import { getCurrentUser } from '#/server/auth.functions'
 
@@ -30,4 +36,16 @@ export const tagsQuery = () =>
     queryKey: ['tags'],
     queryFn: () => getTags(),
     staleTime: 5 * 60_000,
+  })
+
+export const articleQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ['article', slug],
+    queryFn: () => getArticle({ data: { slug } }),
+  })
+
+export const commentsQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ['comments', slug],
+    queryFn: () => getComments({ data: { slug } }),
   })
