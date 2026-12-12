@@ -40,3 +40,16 @@
 .article-content img {
   max-width: 100%;
 }
+
+/* The theme styles only paragraphs in an article body; give list items and
+   quotes the same text so markdown lists don't look smaller. Not the tag list. */
+.article-page .article-content :is(ul:not(.tag-list), ol) > li,
+.article-page .article-content blockquote {
+  font-family: 'Lora', serif;
+  font-size: 1.2rem;
+  line-height: 1.8rem;
+}
+
+.article-page .article-content .col-md-12 > :is(ul:not(.tag-list), ol) {
+  margin-bottom: 2rem;
+}
