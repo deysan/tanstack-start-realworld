@@ -25,8 +25,15 @@ export function Comments({ slug }: { slug: string }) {
         <CommentForm slug={slug} image={user.image} />
       ) : (
         <p>
-          <Link to="/login">Sign in</Link> or{' '}
-          <Link to="/register">sign up</Link> to add comments on this article.
+          {/* Back to this article after signing in. */}
+          <Link to="/login" search={{ redirect: `/article/${slug}` }}>
+            Sign in
+          </Link>{' '}
+          or{' '}
+          <Link to="/register" search={{ redirect: `/article/${slug}` }}>
+            sign up
+          </Link>{' '}
+          to add comments on this article.
         </p>
       )}
       {comments.map((comment) => (

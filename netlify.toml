@@ -1,0 +1,10 @@
+# The Netlify plugin in vite.config.ts turns the server build into a Netlify
+# Function; static assets are served from dist/client.
+[build]
+  command = "npm run build"
+  publish = "dist/client"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# API_URL is optional: unset, the server talks to the live Render API.

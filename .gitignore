@@ -11,3 +11,7 @@ dist-ssr
 .vinxi
 __unconfig*
 todos.json
+.netlify
+e2e/specs
+playwright-report
+test-results

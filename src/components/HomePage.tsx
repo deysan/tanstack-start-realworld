@@ -67,7 +67,12 @@ export function HomePage({ tab, query, page, linkFor }: Props) {
               </ul>
             </div>
 
-            <ArticleListSection query={query} page={page} linkFor={linkFor} />
+            <ArticleListSection
+              query={query}
+              page={page}
+              linkFor={linkFor}
+              empty={tab.kind === 'feed' ? <EmptyFeed /> : undefined}
+            />
           </div>
 
           <div className="col-md-3">
@@ -83,5 +88,14 @@ export function HomePage({ tab, query, page, linkFor }: Props) {
         </div>
       </div>
     </div>
+  )
+}
+
+function EmptyFeed() {
+  return (
+    <>
+      Your feed is empty. Follow some authors, or read the{' '}
+      <Link to="/">Global Feed</Link>.
+    </>
   )
 }

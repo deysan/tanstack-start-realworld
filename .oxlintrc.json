@@ -25,5 +25,13 @@
       }
     ]
   },
-  "ignorePatterns": ["src/routeTree.gen.ts", "dist", ".output"]
+  "ignorePatterns": [
+    "src/routeTree.gen.ts",
+    "dist",
+    ".output",
+    ".netlify",
+    "e2e/specs",
+    "playwright-report",
+    "test-results"
+  ]
 }

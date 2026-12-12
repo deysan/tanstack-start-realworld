@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import type { UseSuspenseQueryOptions } from '@tanstack/react-query'
 import type { LinkProps } from '@tanstack/react-router'
 import { Suspense } from 'react'
+import type { ReactNode } from 'react'
 import type { ArticlesResponse } from '#/api/types'
 import { pageCount } from '#/lib/format'
 import { PAGE_SIZE } from '#/lib/queries'
@@ -15,15 +16,17 @@ interface Props {
   query: UseSuspenseQueryOptions<ArticlesResponse, Error, ArticlesResponse, any>
   page: number
   linkFor: (page: number) => LinkProps
+  /** Shown instead of the default text when there are no articles. */
+  empty?: ReactNode
 }
 
-export function ArticleList({ query, page, linkFor }: Props) {
+export function ArticleList({ query, page, linkFor, empty }: Props) {
   const { data } = useSuspenseQuery(query)
 
   if (data.articles.length === 0) {
     return (
       <div className="article-preview empty-feed-message">
-        No articles are here... yet.
+        {empty ?? 'No articles are here... yet.'}
       </div>
     )
   }
@@ -44,8 +47,14 @@ export function ArticleList({ query, page, linkFor }: Props) {
 
 /** The list with its own loading state and error/retry, so the page shell streams first. */
 export function ArticleListSection(props: Props) {
+  // A new list (other tab, tag or page) mounts fresh: the loading text replaces
+  // the old list, instead of Suspense keeping it hidden in the page, and an
+  // error from the previous list is cleared.
   return (
-    <QueryErrorBoundary fallback={ListLoadError}>
+    <QueryErrorBoundary
+      key={JSON.stringify(props.query.queryKey)}
+      fallback={ListLoadError}
+    >
       <Suspense fallback={<Loading text="Loading articles..." />}>
         <ArticleList {...props} />
       </Suspense>
