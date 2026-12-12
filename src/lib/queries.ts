@@ -7,7 +7,7 @@ import {
   getTags,
 } from '#/server/articles.functions'
 import type { ArticlesFilter } from '#/server/articles.functions'
-import { getCurrentUser } from '#/server/auth.functions'
+import { getCurrentUser, getSettings } from '#/server/auth.functions'
 import { getProfile } from '#/server/profiles.functions'
 
 export const PAGE_SIZE = 10
@@ -55,4 +55,11 @@ export const profileQuery = (username: string) =>
   queryOptions({
     queryKey: ['profile', username],
     queryFn: () => getProfile({ data: { username } }),
+  })
+
+export const settingsQuery = () =>
+  queryOptions({
+    queryKey: ['settings'],
+    queryFn: () => getSettings(),
+    staleTime: 0,
   })

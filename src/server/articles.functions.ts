@@ -112,3 +112,36 @@ export const deleteComment = createServerFn({ method: 'POST' })
       token: context.token,
     })
   })
+
+const articleInputSchema = z.object({
+  title: z.string(),
+  description: z.string(),
+  body: z.string(),
+  tagList: z.array(z.string()),
+})
+
+export type ArticleInput = z.infer<typeof articleInputSchema>
+
+export const createArticle = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator(articleInputSchema)
+  .handler(async ({ data, context }) => {
+    const res = await api<ArticleResponse>('/articles', {
+      method: 'POST',
+      body: { article: data },
+      token: context.token,
+    })
+    return res.article
+  })
+
+export const updateArticle = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator(articleInputSchema.extend({ slug: z.string().min(1) }))
+  .handler(async ({ data: { slug, ...article }, context }) => {
+    const res = await api<ArticleResponse>(articlePath(slug), {
+      method: 'PUT',
+      body: { article },
+      token: context.token,
+    })
+    return res.article
+  })
