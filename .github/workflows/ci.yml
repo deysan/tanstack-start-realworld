@@ -1,0 +1,142 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A new push to the same branch or PR cancels the run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '24'
+
+jobs:
+  check:
+    name: Lint, typecheck, test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      # The build also regenerates the route tree the types depend on.
+      - name: Build
+        run: npm run build
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+  e2e:
+    name: Official RealWorld e2e (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # A throwaway Postgres for the backend below.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: realworld
+          POSTGRES_PASSWORD: realworld
+          POSTGRES_DB: realworld
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U realworld -d realworld"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # The backend this frontend is built for, pinned so CI only changes on purpose.
+      API_REPO: deysan/nestjs-realworld-api
+      API_REF: 8649a0c0933810a3374ace12211367a14f1365cf
+      API_BASE: http://localhost:3000/api
+      API_URL: http://localhost:3000/api
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ env.API_REPO }}
+          ref: ${{ env.API_REF }}
+          path: api
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            api/package-lock.json
+
+      - name: Start the API
+        working-directory: api
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_USERNAME: realworld
+          DB_PASSWORD: realworld
+          DB_NAME: realworld
+          JWT_SECRET: ci-only-secret-not-used-anywhere-else
+          PORT: 3000
+        run: |
+          npm ci
+          npm run build
+          npm run db:migrate:prod
+          node dist/main.js > ../api.log 2>&1 &
+          for _ in $(seq 1 30); do
+            curl -sf "$API_BASE/tags" > /dev/null && exit 0
+            sleep 1
+          done
+          echo "The API did not start in 30 s"
+          cat ../api.log
+          exit 1
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Get the official e2e suite
+        run: npm run e2e:specs
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E tests
+        run: npm run e2e
+
+      - name: Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+      - name: API log
+        if: failure()
+        run: cat api.log || true

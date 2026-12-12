@@ -43,7 +43,7 @@ function ProfilePage() {
                 alt={profile.username}
               />
               <h4>{profile.username}</h4>
-              {profile.bio && <p>{profile.bio}</p>}
+              <p>{profile.bio}</p>
               {user?.username === profile.username ? (
                 <Link
                   to="/settings"

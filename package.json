@@ -16,7 +16,9 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "api:types": "npx -y openapi-typescript@7 https://nestjs-realworld-api-s48s.onrender.com/api/docs-json -o src/api/schema.d.ts && prettier --write src/api/schema.d.ts"
+    "api:types": "npx -y openapi-typescript@7 https://nestjs-realworld-api-s48s.onrender.com/api/docs-json -o src/api/schema.d.ts && prettier --write src/api/schema.d.ts",
+    "e2e": "playwright test",
+    "e2e:specs": "./scripts/fetch-e2e-specs.sh"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",
@@ -29,6 +31,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@netlify/vite-plugin-tanstack-start": "^1.4.0",
+    "@playwright/test": "^1.66.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^22.10.2",
@@ -44,5 +48,6 @@
   },
   "engines": {
     "node": ">=22"
-  }
+  },
+  "license": "MIT"
 }
