@@ -6,7 +6,7 @@ A frontend for **Conduit**, a Medium-like blogging platform, built to the [RealW
 
 It passes the official [RealWorld e2e suite](https://github.com/realworld-apps/realworld/tree/main/specs/e2e) in `ssr` mode: 92 tests pass and the 48 that need a token held in the browser are skipped. CI runs it against a fresh copy of the backend.
 
-**Live app:** _coming soon (Netlify)_. Its API is hosted on Render's free plan: after a while without requests the API sleeps, and the first page can take up to a minute.
+**Live app:** https://conduit-tanstack-start.netlify.app (on Netlify). Its API is hosted on Render's free plan: after a while without requests the API sleeps, and the first page can take up to a minute.
 
 ## Stack
 
